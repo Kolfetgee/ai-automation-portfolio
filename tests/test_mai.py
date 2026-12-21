@@ -92,6 +92,13 @@ class AgentApiTests(unittest.TestCase):
         self.assertEqual(code, 400)
         self.assertEqual(payload["error"], "invalid_request")
 
+    def test_duplicate_message_keys_do_not_change_state(self):
+        headers = {"Content-Type": "application/json"}
+        code, _ = self.request("POST", "/turn", '{"message":"hello","message":"stop"}', headers)
+        self.assertEqual(code, 400)
+        _, reply = self.request("POST", "/turn", '{"message":"hello"}', headers)
+        self.assertEqual(reply["action"], "reply")
+
     def test_extra_fields_rejected(self):
         code, _ = self.request("POST", "/turn", '{"message":"hello","token":"bad"}',
                                {"Content-Type": "application/json"})
