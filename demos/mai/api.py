@@ -19,24 +19,6 @@ def _unique_fields(pairs):
 
 def make_handler(agent: Agent):
     class Handler(BaseHTTPRequestHandler):
-        timeout = 2
-
-        def _read_body(self) -> bytes:
-            sizes = self.headers.get_all("Content-Length", [])
-            if len(sizes) != 1 or not sizes[0].isdecimal() or "Transfer-Encoding" in self.headers:
-                raise ValueError("Expected one Content-Length")
-            length = int(sizes[0])
-            # Closing a socket with unread data can reset the response on Windows.
-            # Drain modest overruns, but never allocate an arbitrary declared length.
-            if MAX_PAYLOAD < length <= 2 * MAX_PAYLOAD:
-                self.rfile.read(length)
-            if not 1 <= length <= MAX_PAYLOAD:
-                raise ValueError("Payload size out of bounds")
-            body = self.rfile.read(length)
-            if len(body) != length:
-                raise ValueError("Incomplete body")
-            return body
-
         def _send(self, status: int, payload: dict) -> None:
             encoded = json.dumps(payload, ensure_ascii=True).encode("utf-8")
             self.send_response(status)
@@ -68,6 +50,24 @@ def make_handler(agent: Agent):
                 self._send(400, {"error": "invalid_request"})
                 return
             self._send(200, response)
+
+        timeout = 2
+
+        def _read_body(self) -> bytes:
+            sizes = self.headers.get_all("Content-Length", [])
+            if len(sizes) != 1 or not sizes[0].isdecimal() or "Transfer-Encoding" in self.headers:
+                raise ValueError("Expected one Content-Length")
+            length = int(sizes[0])
+            # Closing a socket with unread data can reset the response on Windows.
+            # Drain modest overruns, but never allocate an arbitrary declared length.
+            if MAX_PAYLOAD < length <= 2 * MAX_PAYLOAD:
+                self.rfile.read(length)
+            if not 1 <= length <= MAX_PAYLOAD:
+                raise ValueError("Payload size out of bounds")
+            body = self.rfile.read(length)
+            if len(body) != length:
+                raise ValueError("Incomplete body")
+            return body
 
         def log_message(self, format: str, *args) -> None:
             # Avoid echoing arbitrary request contents to a log.
