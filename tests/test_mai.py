@@ -104,6 +104,14 @@ class AgentApiTests(unittest.TestCase):
                                {"Content-Type": "application/json"})
         self.assertEqual(code, 400)
 
+    def test_body_limit_is_inclusive(self):
+        message = b'{"message":"hello"}'
+        for delta, expected in ((-1, 200), (0, 200), (1, 400)):
+            with self.subTest(delta=delta):
+                body = message.ljust(MAX_PAYLOAD + delta)
+                code, _ = self.request("POST", "/turn", body, {"Content-Type": "application/json"})
+                self.assertEqual(code, expected)
+
     def test_oversized_payload_rejected(self):
         code, _ = self.request("POST", "/turn", "z" * (MAX_PAYLOAD + 1),
                                {"Content-Type": "application/json"})
