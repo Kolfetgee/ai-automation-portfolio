@@ -1,4 +1,28 @@
-# Python Automation Portfolio
+# Python · автоматизация и тестирование API
+
+Что произойдёт, если оператор дважды загрузит один файл? В [AUTO-SCOUT](demos/autoscout/README.md)
+первая загрузка создаёт три записи, повторная пропускает все три. Если под тем же ID
+приходят другие данные, импорт откатывается. [Код импорта](demos/autoscout/core.py) · [Тесты](tests/test_autoscout.py)
+
+## Проверить локально
+
+Нужен Python 3.11 или новее. Используются только стандартная библиотека и вымышленные данные.
+
+```bash
+git clone https://github.com/Kolfetgee/ai-automation-portfolio.git
+cd ai-automation-portfolio
+python -W error::ResourceWarning -m unittest discover -s tests -v
+```
+
+[Повторить импорт](#run-the-demos) · [Посмотреть журнал решений](docs/portfolio/images/autoscout-mini-audit.png) · [English overview](#python-automation-portfolio)
+
+## Другие работы
+
+- [Своя лавка](https://github.com/Kolfetgee/fullstack-500) — как закупки, продажи и остатки связаны с журналом операций. FastAPI, PostgreSQL, React.
+- [Проверка соединения с PostgreSQL](https://github.com/Kolfetgee/compose-fastapi-postgre) — что вернёт API, если база недоступна.
+- [Список задач](https://github.com/Kolfetgee/todo-list) — сохранение в браузере, отмена удаления и сценарии Playwright.
+
+## Python Automation Portfolio
 
 [![Python tests on main](https://github.com/Kolfetgee/ai-automation-portfolio/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/Kolfetgee/ai-automation-portfolio/actions/workflows/tests.yml)
 
@@ -16,7 +40,7 @@ I use this portfolio to explore the parts of automation that matter beyond a hap
 | **ORION mini** | Model Maker → Checker → Owner transitions with scripted CLI decisions. Inspect approval, rejection, and STOP. | [Code and walkthrough](demos/orion/README.md) |
 | **MAI-inspired mock** | Expose a tiny local JSON API with bounded in-memory notes, predictable responses, escalation, and a STOP state. | [Code and walkthrough](demos/mai/README.md) |
 
-The separate [FastAPI + PostgreSQL exercise](https://github.com/Kolfetgee/compose-fastapi-postgre/tree/5434fdbdf5eab8d33919b0c60deb5e52e0fb00cf) demonstrates a web API and a database connection check. The linked revision includes a Docker Compose configuration.
+The separate [FastAPI + PostgreSQL exercise](https://github.com/Kolfetgee/compose-fastapi-postgre) demonstrates a web API and a database connection check. The linked revision includes a Docker Compose configuration.
 
 ### AUTO-SCOUT mini
 
@@ -38,7 +62,7 @@ This diagram describes the broader documented process. The Owner decisions shown
 
 ![Swagger UI capture of HTTP 200 from GET /db-check with a PostgreSQL 15.20 version string](docs/portfolio/images/fastapi-db-check.png)
 
-The Maker captured this response during a local run against temporary native PostgreSQL 15.20. See the [image index](docs/portfolio/IMAGE_INDEX.md) for all eight illustrations and [QA evidence](docs/QA_EVIDENCE.md) for the verification limits.
+The screenshot shows a response from a local run against temporary native PostgreSQL 15.20. See the [image index](docs/portfolio/IMAGE_INDEX.md) for all eight illustrations and [QA evidence](docs/QA_EVIDENCE.md) for the verification limits.
 
 ## Run the demos
 
@@ -98,7 +122,7 @@ The examples favor clarity over frameworks. Their limitations are deliberate and
 
 ## Tests and what they prove
 
-The repository contains **43 tests** across the three demos. The [GitHub Actions run on 20 November 2026](https://github.com/Kolfetgee/ai-automation-portfolio/actions/runs/44710353523) passed all **six** jobs for the original public baseline, covering Python 3.11, 3.12, and 3.13 on Linux and Windows.
+Run the current suite with the command above. The [GitHub Actions run on 20 November 2026](https://github.com/Kolfetgee/ai-automation-portfolio/actions/runs/44710353523) passed all **six** jobs for the original public baseline, covering Python 3.11, 3.12, and 3.13 on Linux and Windows.
 
 Tests cover invalid input, duplicate IDs, transaction rollback, backup checks, state-transition errors, and malformed HTTP requests. See [QA evidence](docs/QA_EVIDENCE.md) for details.
 

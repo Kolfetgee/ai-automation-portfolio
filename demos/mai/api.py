@@ -8,6 +8,15 @@ from .agent import Agent
 MAX_PAYLOAD = 8192
 
 
+def _unique_fields(pairs):
+    result = {}
+    for key, value in pairs:
+        if key in result:
+            raise ValueError("Duplicate JSON field")
+        result[key] = value
+    return result
+
+
 def make_handler(agent: Agent):
     class Handler(BaseHTTPRequestHandler):
         def _send(self, status: int, payload: dict) -> None:
@@ -38,11 +47,11 @@ def make_handler(agent: Agent):
                     raise ValueError("Payload size out of bounds")
                 if self.headers.get_content_type() != "application/json":
                     raise ValueError("Expected application/json")
-                payload = json.loads(self.rfile.read(length))
+                payload = json.loads(self.rfile.read(length), object_pairs_hook=_unique_fields)
                 if not isinstance(payload, dict) or set(payload) != {"message"}:
                     raise ValueError("Expected exactly one JSON field: message")
                 response = agent.turn(payload["message"])
-            except (ValueError, TypeError, UnicodeDecodeError, json.JSONDecodeError):
+            except (ValueError, TypeError, RecursionError):
                 self._send(400, {"error": "invalid_request"})
                 return
             self._send(200, response)
